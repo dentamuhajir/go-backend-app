@@ -4,4 +4,41 @@
     go get github.com/gin-gonic/gin
     go get -u gorm.io/gorm
     go get -u gorm.io/driver/postgres
-
+# Go Structure Folder
+my-rest-api/
+├── cmd/
+│   └── api/
+│       └── main.go              # Entry point for the API server
+├── internal/
+│   ├── config/
+│   │   └── config.go            # Configuration loading (e.g., environment variables, config files)
+│   ├── handler/
+│   │   ├── user.go              # HTTP handlers for user-related endpoints
+│   │   └── product.go           # HTTP handlers for product-related endpoints
+│   ├── model/
+│   │   ├── user.go              # User model (structs and database-related methods)
+│   │   └── product.go           # Product model (structs and database-related methods)
+│   ├── repository/
+│   │   ├── user_repository.go   # Data access layer for user-related operations
+│   │   └── product_repository.go # Data access layer for product-related operations
+│   ├── service/
+│   │   ├── user_service.go      # Business logic for user-related operations
+│   │   └── product_service.go   # Business logic for product-related operations
+│   └── middleware/
+│       └── auth.go              # Middleware for authentication, logging, etc.
+├── pkg/
+│   ├── database/
+│   │   └── db.go                # Database connection and setup (e.g., PostgreSQL, MySQL)
+│   └── logger/
+│       └── logger.go            # Logging setup (e.g., using zap or logrus)
+├── api/
+│   ├── docs/
+│   │   └── swagger.yaml         # API documentation (e.g., OpenAPI/Swagger)
+│   └── routes/
+│       └── routes.go            # Route definitions and setup
+├── go.mod                       # Go module file
+├── go.sum                       # Go module checksums
+├── .env                         # Environment variables (not committed to VCS)
+├── Dockerfile                   # Docker configuration for containerization
+├── docker-compose.yml           # Docker Compose for local development
+└── README.md                    # Project documentation
