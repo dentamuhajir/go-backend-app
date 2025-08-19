@@ -5,6 +5,7 @@ import (
 	"log"
 
 	"github.com/dentamuhajir/go-backend-app/internal/config"
+	"github.com/dentamuhajir/go-backend-app/internal/migration"
 	"gorm.io/gorm"
 )
 
@@ -18,10 +19,14 @@ func main() {
 
 	dbConfig := config.NewDatabase()
 
-	_, err := dbConfig.Connect()
+	db, err := dbConfig.Connect()
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
+
+	migrate := migration.Migrate(db)
+	fmt.Println(migrate)
+
 	fmt.Println("Connected")
 
 	// Auto migrate the User model
