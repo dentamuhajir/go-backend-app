@@ -2,7 +2,11 @@ package config
 
 import (
 	"fmt"
+	"log"
+	"os"
+	"strconv"
 
+	"github.com/joho/godotenv"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -19,13 +23,21 @@ type Database struct {
 // Wrong approach
 // func (db *Database) NewDatabase() *Database {
 func NewDatabase() *Database {
+	err := godotenv.Load()
+	if err != nil {
+		log.Fatal("Error loading .env file")
+	}
+
+	portStr := os.Getenv("DB_PORT")
+	port, _ := strconv.Atoi(portStr)
+
 	return &Database{
-		Host:     "localhost",
-		User:     "postgres",
-		Password: "Zcbsdbsdgwegwet23",
-		DBname:   "finance_app",
-		Port:     5432,
-		Sslmode:  "disable",
+		Host:     os.Getenv("DB_HOST"),
+		User:     os.Getenv("DB_USER"),
+		Password: os.Getenv("DB_PASSWORD"),
+		DBname:   os.Getenv("DB_NAME"),
+		Port:     port,
+		Sslmode:  os.Getenv("DB_SSLMODE"),
 	}
 }
 
