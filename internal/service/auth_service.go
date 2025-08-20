@@ -1,6 +1,8 @@
 package service
 
 import (
+	"errors"
+
 	"github.com/dentamuhajir/go-backend-app/internal/model"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
 	"golang.org/x/crypto/bcrypt"
@@ -29,4 +31,20 @@ func (s *AuthService) Register(fullName, email string, phoneNumber uint, passwor
 	}
 
 	return s.userRepo.Create(user)
+}
+
+func (s *AuthService) Login(email string, password string) (string, error) {
+
+	user, err := s.userRepo.FindByEmail(email)
+	if err != nil {
+		return "", err
+	}
+
+	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
+	if err != nil {
+		return "", errors.New("invalid credentils")
+	}
+
+	return "User logged in", nil
+
 }
