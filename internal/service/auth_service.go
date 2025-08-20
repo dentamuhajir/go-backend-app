@@ -1,18 +1,32 @@
 package service
 
 import (
+	"github.com/dentamuhajir/go-backend-app/internal/model"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type AuthService struct {
-	r *repository.UserRepository
+	userRepo *repository.UserRepository
 }
 
 func NewAuthService(repo *repository.UserRepository) *AuthService {
-	return &AuthService{r: repo}
+	return &AuthService{userRepo: repo}
 }
 
-func (s *AuthService) Register(username string, password string) string {
+func (s *AuthService) Register(fullName, email string, phoneNumber uint, password, role string) error {
 	// do an action
-	return "username: " + username + " password: " + password
+	passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+	user := &model.User{
+		FullName:    fullName,
+		Email:       email,
+		PhoneNumber: phoneNumber,
+		Password:    string(passwordHash),
+		Role:        role,
+	}
+
+	return s.userRepo.Create(user)
 }
