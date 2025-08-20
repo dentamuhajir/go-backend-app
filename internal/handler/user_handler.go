@@ -12,8 +12,11 @@ type AuthHandler struct {
 }
 
 type LoginRequest struct {
-	Username string
-	Password string
+	FullName    string
+	Email       string
+	PhoneNumber uint
+	Password    string
+	Role        string
 }
 
 func NewAuthHandler(s *service.AuthService) *AuthHandler {
@@ -35,8 +38,11 @@ func (h *AuthHandler) Register(ctx *gin.Context) {
 		return
 	}
 
-	result := h.authService.Register(req.Username, req.Password)
+	if err := h.authService.Register(req.FullName, req.Email, req.PhoneNumber, req.Password, req.Role); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
 
-	ctx.JSON(http.StatusCreated, gin.H{"message": result})
+	ctx.JSON(http.StatusCreated, gin.H{"message": "user registered"})
 
 }
