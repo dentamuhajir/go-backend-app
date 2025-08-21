@@ -44,12 +44,12 @@ func (h *AuthHandler) Login(ctx *gin.Context) {
 		return
 	}
 
-	message, err := h.authService.Login(req.Email, req.Password)
+	token, err := h.authService.Login(req.Email, req.Password)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	ctx.JSON(http.StatusCreated, gin.H{"message": message})
+	ctx.JSON(http.StatusCreated, gin.H{"token": token})
 }
 
 func (h *AuthHandler) Register(ctx *gin.Context) {
