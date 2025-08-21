@@ -2,9 +2,13 @@ package service
 
 import (
 	"errors"
+	"os"
+	"strconv"
+	"time"
 
 	"github.com/dentamuhajir/go-backend-app/internal/model"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
+	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -45,6 +49,23 @@ func (s *AuthService) Login(email string, password string) (string, error) {
 		return "", errors.New("invalid credentils")
 	}
 
-	return "User logged in", nil
+	// Must be refactor in jwt config
+	jwtExpirationHour, _ := strconv.Atoi(os.Getenv("JWT_EXPIRATION_HOURS"))
+	jwtSecret := os.Getenv("JWT_SECRET")
+
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"user_id": user.ID,
+		"email":   user.Email,
+		"role":    user.Role,
+		"exp":     time.Now().Add(time.Hour * time.Duration(jwtExpirationHour)).Unix(),
+	})
+
+	tokenString, err := token.SignedString([]byte(jwtSecret))
+
+	if err != nil {
+		return "", err
+	}
+
+	return tokenString, nil
 
 }
