@@ -30,7 +30,7 @@ func NewAuthHandler(s *service.AuthService) *AuthHandler {
 	}
 }
 
-func (h *AuthHandler) RegisterRoutes(r *gin.Engine) {
+func (h *AuthHandler) RegisterRoutes(r *gin.RouterGroup) {
 	r.POST("/register", h.Register)
 	r.POST("/login", h.Login)
 }
