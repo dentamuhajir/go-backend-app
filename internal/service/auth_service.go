@@ -37,6 +37,39 @@ func (s *AuthService) Register(fullName, email string, phoneNumber uint, passwor
 	return s.userRepo.Create(user)
 }
 
+func (s *AuthService) ValidateToken(tokenString string) (*jwt.MapClaims, error) {
+	// Must be refactor in jwt config
+	jwtSecret := os.Getenv("JWT_SECRET")
+
+	// Parse and validate a JWT token
+	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+		// Ensure the token is signed with HMAC (HS256, HS384, HS512)
+		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, errors.New("unexpected signing method")
+		}
+
+		// Return the secret key used to verify the signature
+		// (must be the same one used when generating the token)
+		return []byte(jwtSecret), nil
+	})
+
+	// If parsing failed or the token is invalid, return error
+	if err != nil || !token.Valid {
+		return nil, errors.New("invalid token")
+	}
+
+	// Extract claims (payload data inside the JWT)
+	// jwt.MapClaims is basically map[string]interface{}
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return nil, errors.New("invalid token claims")
+	}
+
+	// Return claims so caller can access them (e.g. user_id, email, exp)
+	return &claims, nil
+
+}
+
 func (s *AuthService) Login(email string, password string) (string, error) {
 
 	user, err := s.userRepo.FindByEmail(email)
