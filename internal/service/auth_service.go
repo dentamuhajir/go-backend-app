@@ -2,10 +2,9 @@ package service
 
 import (
 	"errors"
-	"os"
-	"strconv"
 	"time"
 
+	"github.com/dentamuhajir/go-backend-app/internal/config"
 	"github.com/dentamuhajir/go-backend-app/internal/model"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
 	"github.com/golang-jwt/jwt/v5"
@@ -38,8 +37,6 @@ func (s *AuthService) Register(fullName, email string, phoneNumber uint, passwor
 }
 
 func (s *AuthService) ValidateToken(tokenString string) (*jwt.MapClaims, error) {
-	// Must be refactor in jwt config
-	jwtSecret := os.Getenv("JWT_SECRET")
 
 	// Parse and validate a JWT token
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
@@ -50,7 +47,7 @@ func (s *AuthService) ValidateToken(tokenString string) (*jwt.MapClaims, error) 
 
 		// Return the secret key used to verify the signature
 		// (must be the same one used when generating the token)
-		return []byte(jwtSecret), nil
+		return []byte(config.AppConfig.JWTSecret), nil
 	})
 
 	// If parsing failed or the token is invalid, return error
@@ -82,18 +79,14 @@ func (s *AuthService) Login(email string, password string) (string, error) {
 		return "", errors.New("invalid credentils")
 	}
 
-	// Must be refactor in jwt config
-	jwtExpirationHour, _ := strconv.Atoi(os.Getenv("JWT_EXPIRATION_HOURS"))
-	jwtSecret := os.Getenv("JWT_SECRET")
-
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"user_id": user.ID,
 		"email":   user.Email,
 		"role":    user.Role,
-		"exp":     time.Now().Add(time.Hour * time.Duration(jwtExpirationHour)).Unix(),
+		"exp":     time.Now().Add(time.Hour * time.Duration(config.AppConfig.JWTExpirationHour)).Unix(),
 	})
 
-	tokenString, err := token.SignedString([]byte(jwtSecret))
+	tokenString, err := token.SignedString([]byte(config.AppConfig.JWTSecret))
 
 	if err != nil {
 		return "", err

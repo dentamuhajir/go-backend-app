@@ -23,6 +23,9 @@ type User struct {
 
 func main() {
 
+	config.LoadConfig()
+ 
+
 	dbConfig := config.NewDatabase()
 
 	db, err := dbConfig.Connect()
