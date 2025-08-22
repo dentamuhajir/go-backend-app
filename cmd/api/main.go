@@ -3,9 +3,11 @@ package main
 import (
 	"fmt"
 	"log"
+	"net/http"
 
 	"github.com/dentamuhajir/go-backend-app/internal/config"
 	"github.com/dentamuhajir/go-backend-app/internal/handler"
+	"github.com/dentamuhajir/go-backend-app/internal/middleware"
 	"github.com/dentamuhajir/go-backend-app/internal/migration"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
 	"github.com/dentamuhajir/go-backend-app/internal/service"
@@ -36,8 +38,25 @@ func main() {
 	userRepo := repository.NewUserRepository(db)
 	authService := service.NewAuthService(userRepo)
 	authHandler := handler.NewAuthHandler(authService)
+
 	r := gin.Default()
-	authHandler.RegisterRoutes(r)
+
+	// Public routes
+	api := r.Group("/api")
+
+	protected := r.Group("/protected")
+	protected.Use(middleware.JWTAUthMiddleware(authService))
+
+	protected.GET("/profile", func(c *gin.Context) {
+
+		c.JSON(http.StatusOK, gin.H{
+			"message": "Welcome to protected page",
+		})
+	})
+
+	// func (group *gin.RouterGroup) Group(relativePath string, handlers ...gin.HandlerFunc) *gin.RouterGroup
+	// You should add param *gin.RouterGroup in RegisterRoutes because the return is *gin.ROuterGroup
+	authHandler.RegisterRoutes(api)
 	r.Run(":8080")
 
 	// Auto migrate the User model
