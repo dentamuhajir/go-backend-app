@@ -12,7 +12,6 @@ type AuthHandler struct {
 }
 
 type RegisterRequest struct {
-	FullName    string
 	Email       string
 	PhoneNumber uint
 	Password    string
@@ -61,7 +60,7 @@ func (h *AuthHandler) Register(ctx *gin.Context) {
 		return
 	}
 
-	if err := h.authService.Register(req.FullName, req.Email, req.PhoneNumber, req.Password, req.Role); err != nil {
+	if err := h.authService.Register(req.Email, req.PhoneNumber, req.Password, req.Role); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

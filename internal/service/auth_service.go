@@ -19,7 +19,7 @@ func NewAuthService(repo *repository.UserRepository) *AuthService {
 	return &AuthService{userRepo: repo}
 }
 
-func (s *AuthService) Register(fullName, email string, phoneNumber uint, password, role string) error {
+func (s *AuthService) Register(email string, phoneNumber uint, password, role string) error {
 	// do an action
 	passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
