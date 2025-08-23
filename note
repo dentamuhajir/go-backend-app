@@ -4,6 +4,13 @@
     go get github.com/gin-gonic/gin
     go get -u gorm.io/gorm
     go get -u gorm.io/driver/postgres
+    go get github.com/joho/godotenv
+    go get github.com/golang-jwt/jwt/v5
+    go get golang.org/x/crypto/bcrypt
+
+# Security JWT Auth
+    
+
 # Go Structure Folder
 my-rest-api/
 ├── cmd/
@@ -42,3 +49,67 @@ my-rest-api/
 ├── Dockerfile                   # Docker configuration for containerization
 ├── docker-compose.yml           # Docker Compose for local development
 └── README.md                    # Project documentation
+
+
+# Gorm
+
+Create (Insert New Record)
+
+user := User{Name: "John Doe", Email: "john@example.com"}
+if err := r.db.Create(&user).Error; err != nil {
+    return err
+}
+
+Get by ID (First Record)
+
+var user User
+if err := r.db.First(&user, id).Error; err != nil {
+    return err
+}
+
+Get by Condition (Single Record)
+
+var user User
+if err := r.db.Where("email = ?", email).First(&user).Error; err != nil {
+    return err
+}
+
+Get All Records
+
+var users []User
+if err := r.db.Find(&users).Error; err != nil {
+    return err
+}
+
+Get with Filtering (Multiple Records)
+
+var users []User
+if err := r.db.Where("name LIKE ?", "%John%").Find(&users).Error; err != nil {
+    return err
+}
+
+Update (Single Field)
+
+if err := r.db.Model(&user).Update("name", "Jane Doe").Error; err != nil {
+    return err
+}
+
+Update (Multiple Fields)
+
+updates := map[string]interface{}{"name": "Jane Doe", "email": "jane@example.com"}
+if err := r.db.Model(&user).Updates(updates).Error; err != nil {
+    return err
+}
+
+Delete
+
+if err := r.db.Delete(&user).Error; err != nil {
+    return err
+}
+
+Count Record
+
+var count int64
+if err := r.db.Model(&User{}).Where("email LIKE ?", "%@example.com").Count(&count).Error; err != nil {
+    return err
+}
