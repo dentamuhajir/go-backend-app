@@ -36,6 +36,9 @@ func JWTAUthMiddleware(authService *service.AuthService) gin.HandlerFunc {
 
 		// Attach user info (from claims) into Gin context
 		// so you can access it later in handlers
+		// c.Set("user_id", (*claims)["user_id"])
+		// c.Set("email", (*claims)["email"])
+		// c.Set("role", (*claims)["role"])
 		c.Set("user_id", (*claims)["user_id"])
 		c.Set("email", (*claims)["email"])
 		c.Set("role", (*claims)["role"])
