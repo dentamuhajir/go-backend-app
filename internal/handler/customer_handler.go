@@ -3,6 +3,7 @@ package handler
 import (
 	"net/http"
 
+	"github.com/dentamuhajir/go-backend-app/internal/request"
 	"github.com/dentamuhajir/go-backend-app/internal/service"
 	"github.com/gin-gonic/gin"
 )
@@ -41,12 +42,33 @@ func (h *CustomerHandler) RegisterRoutes(r *gin.RouterGroup) {
 		})
 	})
 
+	r.POST("/profile/update", h.UpdateProfile)
+
 }
 
 func (h *CustomerHandler) GetUser(ctx *gin.Context) {
 	//
 }
 
+// Define this in service and handler go is detect different so you should refactor in request use one file to use together
+//
+//	type ProfileResponse struct {
+//		UserId        uint
+//		FullName      string
+//		NIK           string
+//		BirthDate     time.Time
+//		MartialStatus string
+//		Address       string
+//		NPWP          string
+//	}
 func (h *CustomerHandler) UpdateProfile(ctx *gin.Context) {
+
+	var req request.UpdateProfileRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	h.CustomerService.UpdateProfile(req)
 	//
 }
