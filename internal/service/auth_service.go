@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/dentamuhajir/go-backend-app/internal/config"
-	"github.com/dentamuhajir/go-backend-app/internal/model"
+	model "github.com/dentamuhajir/go-backend-app/internal/model/user"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
@@ -26,7 +26,6 @@ func (s *AuthService) Register(fullName, email string, phoneNumber uint, passwor
 		return err
 	}
 	user := &model.User{
-		FullName:    fullName,
 		Email:       email,
 		PhoneNumber: phoneNumber,
 		Password:    string(passwordHash),
