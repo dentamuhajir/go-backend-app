@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/dentamuhajir/go-backend-app/internal/request"
@@ -62,6 +63,8 @@ func (h *CustomerHandler) GetUser(ctx *gin.Context) {
 //		NPWP          string
 //	}
 func (h *CustomerHandler) UpdateProfile(ctx *gin.Context) {
+	userId, _ := ctx.Get("user_id")
+	role, _ := ctx.Get("role")
 
 	var req request.UpdateProfileRequest
 	if err := ctx.ShouldBindJSON(&req); err != nil {
@@ -69,6 +72,18 @@ func (h *CustomerHandler) UpdateProfile(ctx *gin.Context) {
 		return
 	}
 
-	h.CustomerService.UpdateProfile(req)
+	fmt.Print(req)
+	//return
+	err := h.CustomerService.UpdateProfile(userId, role, req)
+
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusAccepted, gin.H{
+		"message": "Customer Profile Updated",
+	})
+
 	//
 }
