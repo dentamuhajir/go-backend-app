@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/dentamuhajir/go-backend-app/internal/config"
-	"github.com/dentamuhajir/go-backend-app/internal/model"
+	model "github.com/dentamuhajir/go-backend-app/internal/model/user"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
@@ -19,14 +19,13 @@ func NewAuthService(repo *repository.UserRepository) *AuthService {
 	return &AuthService{userRepo: repo}
 }
 
-func (s *AuthService) Register(fullName, email string, phoneNumber uint, password, role string) error {
+func (s *AuthService) Register(email string, phoneNumber uint, password, role string) error {
 	// do an action
 	passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
 		return err
 	}
 	user := &model.User{
-		FullName:    fullName,
 		Email:       email,
 		PhoneNumber: phoneNumber,
 		Password:    string(passwordHash),

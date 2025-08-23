@@ -3,7 +3,7 @@ package repository
 import (
 	"errors"
 
-	"github.com/dentamuhajir/go-backend-app/internal/model"
+	model "github.com/dentamuhajir/go-backend-app/internal/model/user"
 	"gorm.io/gorm"
 )
 

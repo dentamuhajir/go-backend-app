@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"log"
-	"net/http"
 
 	"github.com/dentamuhajir/go-backend-app/internal/config"
 	"github.com/dentamuhajir/go-backend-app/internal/handler"
@@ -24,7 +23,6 @@ type User struct {
 func main() {
 
 	config.LoadConfig()
- 
 
 	dbConfig := config.NewDatabase()
 
@@ -41,21 +39,19 @@ func main() {
 	userRepo := repository.NewUserRepository(db)
 	authService := service.NewAuthService(userRepo)
 	authHandler := handler.NewAuthHandler(authService)
+	customerRepo := repository.NewCustomerRepository(db)
+	customerService := service.NewCustomerService(customerRepo)
+	customerHandler := handler.NewCustomerHandler(customerService)
 
 	r := gin.Default()
 
 	// Public routes
 	api := r.Group("/api")
-
+	// protected routes
 	protected := r.Group("/protected")
 	protected.Use(middleware.JWTAUthMiddleware(authService))
 
-	protected.GET("/profile", func(c *gin.Context) {
-
-		c.JSON(http.StatusOK, gin.H{
-			"message": "Welcome to protected page",
-		})
-	})
+	customerHandler.RegisterRoutes(protected)
 
 	// func (group *gin.RouterGroup) Group(relativePath string, handlers ...gin.HandlerFunc) *gin.RouterGroup
 	// You should add param *gin.RouterGroup in RegisterRoutes because the return is *gin.ROuterGroup
