@@ -24,7 +24,7 @@ func (h *LoanApplicationHandler) RegisterRoutes(r *gin.RouterGroup) {
 
 func (h *LoanApplicationHandler) LoanApplication(ctx *gin.Context) {
 	var req request.LoanApplicationRequest
-	userId, _ := ctx.Get("user_id")
+	userId := ctx.GetUint("user_id")
 
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

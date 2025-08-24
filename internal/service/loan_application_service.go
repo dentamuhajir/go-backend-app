@@ -1,8 +1,6 @@
 package service
 
 import (
-	"log/slog"
-
 	"github.com/dentamuhajir/go-backend-app/internal/model"
 	"github.com/dentamuhajir/go-backend-app/internal/model/user"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
@@ -30,17 +28,13 @@ func NewLoanApplicationService(
 	}
 }
 
-func (s *LoanApplicationService) CreateLoanApplication(userId any, req request.LoanApplicationRequest) error {
+func (s *LoanApplicationService) CreateLoanApplication(userId uint, req request.LoanApplicationRequest) error {
 	//slog.Info("Loan application request received in service", "request_data", req)
 	// if in same package function can use in other package if create redeclare make an error
-	userId, err := convertAnyToUint(userId)
-
-	if err != nil {
-		return err
-	}
+	//userId, err := convertAnyToUint(userId)
 
 	customer := user.Customer{
-		UserId:        userId.(uint),
+		UserId:        userId,
 		FullName:      req.Customer.FullName,
 		NIK:           req.Customer.NIK,
 		BirthDate:     req.Customer.BirthDate,
@@ -50,7 +44,7 @@ func (s *LoanApplicationService) CreateLoanApplication(userId any, req request.L
 	}
 
 	employment := model.Employement{
-		CustomerId:    customer.ID,
+		CustomerId:    customer.ID, // before insert we can't got ID customer
 		Occupation:    req.Employement.Occupation,
 		CompanyName:   req.Employement.CompanyName,
 		Position:      req.Employement.Position,
@@ -73,7 +67,23 @@ func (s *LoanApplicationService) CreateLoanApplication(userId any, req request.L
 		TenorYears:    req.Property.TenorYears,
 	}
 
-	slog.Info("Loan Application Model", "data loan", loanApplication)
+	if err := s.CustomerRepo.Create(&customer); err != nil {
+		return err
+	}
+
+	if err := s.EmploymentRepo.Create(&employment); err != nil {
+		return err
+	}
+
+	if err := s.PropertyRepo.Create(&property); err != nil {
+		return err
+	}
+
+	if err := s.LoanAppRepo.Create(&loanApplication); err != nil {
+		return err
+	}
+
+	//slog.Info("Loan Application Model", "data loan", loanApplication)
 
 	return nil
 
