@@ -9,7 +9,7 @@ type LoanApplicationRequest struct {
 }
 
 type Customer struct {
-	FullName      string
+	FullName      string `validate:"required"`
 	NIK           string
 	BirthDate     time.Time
 	MartialStatus string
