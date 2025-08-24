@@ -42,6 +42,9 @@ func main() {
 	customerRepo := repository.NewCustomerRepository(db)
 	customerService := service.NewCustomerService(customerRepo)
 	customerHandler := handler.NewCustomerHandler(customerService)
+	loanAppRepo := repository.NewLoanApplicationRepository(db)
+	loanAppService := service.NewLoanApplicationService(loanAppRepo)
+	loanAppHandler := handler.NewLoanApplicationHandler(loanAppService)
 
 	r := gin.Default()
 
@@ -56,6 +59,7 @@ func main() {
 	// func (group *gin.RouterGroup) Group(relativePath string, handlers ...gin.HandlerFunc) *gin.RouterGroup
 	// You should add param *gin.RouterGroup in RegisterRoutes because the return is *gin.ROuterGroup
 	authHandler.RegisterRoutes(api)
+	loanAppHandler.RegisterRoutes(api)
 	r.Run(":8080")
 
 	// Auto migrate the User model
