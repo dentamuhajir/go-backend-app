@@ -1,15 +1,19 @@
 package migration
 
 import (
-	model "github.com/dentamuhajir/go-backend-app/internal/model/user"
+	"github.com/dentamuhajir/go-backend-app/internal/model"
+	modelUser "github.com/dentamuhajir/go-backend-app/internal/model/user"
 	"gorm.io/gorm"
 )
 
 func Migrate(db *gorm.DB) string {
 
 	err := db.AutoMigrate(
-		&model.User{},
-		&model.Customer{},
+		&modelUser.User{},
+		&modelUser.Customer{},
+		&model.Employement{},
+		&model.Property{},
+		&model.LoanApplication{},
 	)
 	if err != nil {
 		return err.Error()
