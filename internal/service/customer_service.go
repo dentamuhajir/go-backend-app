@@ -62,7 +62,7 @@ func (s *CustomerService) UpdateProfile(userId, role any, req request.UpdateProf
 
 	//return nil
 
-	return s.CustomerRepo.Create(customer)
+	return s.CustomerRepo.Create(&customer)
 }
 
 func convertAnyToUint(val any) (uint, error) {
