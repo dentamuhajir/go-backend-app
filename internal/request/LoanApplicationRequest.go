@@ -25,10 +25,13 @@ type Employement struct {
 }
 
 type Property struct {
-	Developer string
-	Address   string
-	Price     float64
-	HouseType string
+	Developer   string
+	Address     string
+	Price       float64
+	HouseType   string
+	DownPayment float64
+	LoanAmount  float64
+	TenorYears  int
 }
 
 // Body Request
