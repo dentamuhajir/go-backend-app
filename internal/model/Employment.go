@@ -1,6 +1,10 @@
 package model
 
-import "github.com/dentamuhajir/go-backend-app/internal/model/user"
+import (
+	"time"
+
+	"github.com/dentamuhajir/go-backend-app/internal/model/user"
+)
 
 type Employement struct {
 	ID            uint `gorm:"primaryKey"`
@@ -10,4 +14,5 @@ type Employement struct {
 	Position      string
 	MonthlyIncome float64
 	Customer      user.Customer
+	CreatedAt     time.Time
 }

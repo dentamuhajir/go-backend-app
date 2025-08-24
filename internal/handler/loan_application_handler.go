@@ -1,8 +1,10 @@
 package handler
 
 import (
+	"log/slog"
 	"net/http"
 
+	"github.com/dentamuhajir/go-backend-app/internal/request"
 	"github.com/dentamuhajir/go-backend-app/internal/service"
 	"github.com/gin-gonic/gin"
 )
@@ -22,6 +24,15 @@ func (h *LoanApplicationHandler) RegisterRoutes(r *gin.RouterGroup) {
 }
 
 func (h *LoanApplicationHandler) LoanApplication(ctx *gin.Context) {
+
+	var req request.LoanApplicationRequest
+
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	slog.Info("Loan application request received", "request_data", req)
 
 	ctx.JSON(http.StatusCreated, gin.H{"message": "Loan Application is success stored"})
 
