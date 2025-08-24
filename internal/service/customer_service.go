@@ -36,15 +36,27 @@ func (s *CustomerService) UpdateProfile(userId, role any, req request.UpdateProf
 	if err != nil {
 		return err
 	}
-	var customer model.Customer
+
 	// error panic because userId from extract JWT is usually use float64 then convert to uint cause it panic
-	customer.UserId = id
-	customer.FullName = req.FullName
-	customer.NIK = req.NIK
-	customer.BirthDate = req.BirthDate
-	customer.MartialStatus = req.MartialStatus
-	customer.Address = req.Address
-	customer.NPWP = req.NPWP
+	//customer.UserId = userId.(uint)
+
+	// var customer model.Customer
+	// customer.UserId = id
+	// customer.FullName = req.FullName
+	// customer.NIK = req.NIK
+	// customer.BirthDate = req.BirthDate
+	// customer.MartialStatus = req.MartialStatus
+	// customer.Address = req.Address
+	// customer.NPWP = req.NPWP
+
+	customer := model.Customer{
+		UserId:        id,
+		FullName:      req.FullName,
+		BirthDate:     req.BirthDate,
+		MartialStatus: req.MartialStatus,
+		Address:       req.Address,
+		NPWP:          req.NPWP,
+	}
 
 	fmt.Print(customer)
 
