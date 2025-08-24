@@ -57,11 +57,12 @@ func main() {
 	protected.Use(middleware.JWTAUthMiddleware(authService))
 
 	customerHandler.RegisterRoutes(protected)
+	loanAppHandler.RegisterRoutes(protected)
 
 	// func (group *gin.RouterGroup) Group(relativePath string, handlers ...gin.HandlerFunc) *gin.RouterGroup
 	// You should add param *gin.RouterGroup in RegisterRoutes because the return is *gin.ROuterGroup
 	authHandler.RegisterRoutes(api)
-	loanAppHandler.RegisterRoutes(api)
+
 	r.Run(":8080")
 
 	// Auto migrate the User model

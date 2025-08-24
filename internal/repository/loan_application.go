@@ -6,7 +6,11 @@ import (
 )
 
 type LoanApplicationRepository struct {
-	db *gorm.DB
+	DB *gorm.DB
+}
+
+func (r *LoanApplicationRepository) WithTx(tx *gorm.DB) *LoanApplicationRepository {
+	return &LoanApplicationRepository{DB: tx}
 }
 
 func NewLoanApplicationRepository(db *gorm.DB) *LoanApplicationRepository {
@@ -14,5 +18,5 @@ func NewLoanApplicationRepository(db *gorm.DB) *LoanApplicationRepository {
 }
 
 func (r *LoanApplicationRepository) Create(loanApp *model.LoanApplication) error {
-	return r.db.Create(loanApp).Error
+	return r.DB.Create(loanApp).Error
 }

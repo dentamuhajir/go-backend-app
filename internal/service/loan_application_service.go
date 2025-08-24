@@ -5,6 +5,7 @@ import (
 	"github.com/dentamuhajir/go-backend-app/internal/model/user"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
 	"github.com/dentamuhajir/go-backend-app/internal/request"
+	"gorm.io/gorm"
 )
 
 type LoanApplicationService struct {
@@ -32,59 +33,115 @@ func (s *LoanApplicationService) CreateLoanApplication(userId uint, req request.
 	//slog.Info("Loan application request received in service", "request_data", req)
 	// if in same package function can use in other package if create redeclare make an error
 	//userId, err := convertAnyToUint(userId)
+	return s.LoanAppRepo.DB.Transaction(func(tx *gorm.DB) error {
+		customer := user.Customer{
+			UserId:        userId,
+			FullName:      req.Customer.FullName,
+			NIK:           req.Customer.NIK,
+			BirthDate:     req.Customer.BirthDate,
+			MartialStatus: req.Customer.MartialStatus,
+			Address:       req.Customer.Address,
+			NPWP:          req.Customer.NPWP,
+		}
 
-	customer := user.Customer{
-		UserId:        userId,
-		FullName:      req.Customer.FullName,
-		NIK:           req.Customer.NIK,
-		BirthDate:     req.Customer.BirthDate,
-		MartialStatus: req.Customer.MartialStatus,
-		Address:       req.Customer.Address,
-		NPWP:          req.Customer.NPWP,
-	}
+		if err := s.CustomerRepo.WithTx(tx).Create(&customer); err != nil {
+			return err
+		}
 
-	employment := model.Employement{
-		CustomerId:    customer.ID, // before insert we can't got ID customer
-		Occupation:    req.Employement.Occupation,
-		CompanyName:   req.Employement.CompanyName,
-		Position:      req.Employement.Position,
-		MonthlyIncome: req.Employement.MonthlyIncome,
-	}
+		employment := model.Employement{
+			CustomerId:    customer.ID, // before insert we can't got ID customer
+			Occupation:    req.Employement.Occupation,
+			CompanyName:   req.Employement.CompanyName,
+			Position:      req.Employement.Position,
+			MonthlyIncome: req.Employement.MonthlyIncome,
+		}
 
-	property := model.Property{
-		Developer: req.Property.Developer,
-		Address:   req.Property.Address,
-		Price:     req.Property.Price,
-		HouseType: req.Property.HouseType,
-	}
+		if err := s.EmploymentRepo.WithTx(tx).Create(&employment); err != nil {
+			return err
+		}
 
-	loanApplication := model.LoanApplication{
-		CustomerID:    customer.ID,
-		EmployementID: employment.ID,
-		PropertyID:    property.ID,
-		DownPayment:   req.Property.DownPayment,
-		LoanAmount:    req.Property.LoanAmount,
-		TenorYears:    req.Property.TenorYears,
-	}
+		property := model.Property{
+			Developer: req.Property.Developer,
+			Address:   req.Property.Address,
+			Price:     req.Property.Price,
+			HouseType: req.Property.HouseType,
+		}
 
-	if err := s.CustomerRepo.Create(&customer); err != nil {
-		return err
-	}
+		if err := s.PropertyRepo.WithTx(tx).Create(&property); err != nil {
+			return err
+		}
 
-	if err := s.EmploymentRepo.Create(&employment); err != nil {
-		return err
-	}
+		loanApplication := model.LoanApplication{
+			CustomerID:    customer.ID,
+			EmployementID: employment.ID,
+			PropertyID:    property.ID,
+			DownPayment:   req.Property.DownPayment,
+			LoanAmount:    req.Property.LoanAmount,
+			TenorYears:    req.Property.TenorYears,
+		}
 
-	if err := s.PropertyRepo.Create(&property); err != nil {
-		return err
-	}
+		if err := s.LoanAppRepo.WithTx(tx).Create(&loanApplication); err != nil {
+			return err
+		}
 
-	if err := s.LoanAppRepo.Create(&loanApplication); err != nil {
-		return err
-	}
+		return nil
 
-	//slog.Info("Loan Application Model", "data loan", loanApplication)
-
-	return nil
+	})
 
 }
+
+// if use direct gorm.DB not using All Repository
+// err := s.DB.Transaction(func(tx *gorm.DB) error {
+// 		// 1. Customer
+// 		customer := user.Customer{
+// 			UserId:        userId,
+// 			FullName:      req.Customer.FullName,
+// 			NIK:           req.Customer.NIK,
+// 			BirthDate:     req.Customer.BirthDate,
+// 			MartialStatus: req.Customer.MartialStatus,
+// 			Address:       req.Customer.Address,
+// 			NPWP:          req.Customer.NPWP,
+// 		}
+// 		if err := tx.Create(&customer).Error; err != nil {
+// 			return err
+// 		}
+
+// 		// 2. Employment
+// 		employment := model.Employement{
+// 			CustomerId:    customer.ID,
+// 			Occupation:    req.Employement.Occupation,
+// 			CompanyName:   req.Employement.CompanyName,
+// 			Position:      req.Employement.Position,
+// 			MonthlyIncome: req.Employement.MonthlyIncome,
+// 		}
+// 		if err := tx.Create(&employment).Error; err != nil {
+// 			return err
+// 		}
+
+// 		// 3. Property
+// 		property := model.Property{
+// 			Developer: req.Property.Developer,
+// 			Address:   req.Property.Address,
+// 			Price:     req.Property.Price,
+// 			HouseType: req.Property.HouseType,
+// 		}
+// 		if err := tx.Create(&property).Error; err != nil {
+// 			return err
+// 		}
+
+// 		// 4. Loan Application
+// 		loan = model.LoanApplication{
+// 			CustomerID:    customer.ID,
+// 			EmployementID: employment.ID,
+// 			PropertyID:    property.ID,
+// 			DownPayment:   req.Property.DownPayment,
+// 			LoanAmount:    req.Property.LoanAmount,
+// 			TenorYears:    req.Property.TenorYears,
+// 			Status:        "pending",
+// 		}
+// 		if err := tx.Create(&loan).Error; err != nil {
+// 			return err
+// 		}
+
+// 		return nil
+// 	})

@@ -6,17 +6,21 @@ import (
 )
 
 type CustomerRepository struct {
-	database *gorm.DB
+	DB *gorm.DB
+}
+
+func (r *CustomerRepository) WithTx(tx *gorm.DB) *CustomerRepository {
+	return &CustomerRepository{DB: tx}
 }
 
 func NewCustomerRepository(db *gorm.DB) *CustomerRepository {
 	return &CustomerRepository{
-		database: db,
+		DB: db,
 	}
 }
 
 func (r *CustomerRepository) Create(customer *model.Customer) error {
-	return r.database.Create(&customer).Error
+	return r.DB.Create(&customer).Error
 
 	// Create or Update in GORM
 	// return r.database.Clauses(clause.OnConflict{

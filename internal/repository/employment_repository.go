@@ -6,7 +6,12 @@ import (
 )
 
 type EmploymentRepository struct {
-	db *gorm.DB
+	DB *gorm.DB
+}
+
+// Actuallu use NewEmployementRepository is possible as well but WithTx is more readability
+func (r *EmploymentRepository) WithTx(tx *gorm.DB) *EmploymentRepository {
+	return &EmploymentRepository{DB: tx}
 }
 
 func NewEmploymentRepository(db *gorm.DB) *EmploymentRepository {
@@ -14,5 +19,5 @@ func NewEmploymentRepository(db *gorm.DB) *EmploymentRepository {
 }
 
 func (r *EmploymentRepository) Create(employment *model.Employement) error {
-	return r.db.Create(&employment).Error
+	return r.DB.Create(&employment).Error
 }
