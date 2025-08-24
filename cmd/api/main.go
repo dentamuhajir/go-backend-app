@@ -35,6 +35,8 @@ func main() {
 	fmt.Println(migrate)
 
 	fmt.Println("Connected")
+	employmentRepo := repository.NewEmploymentRepository(db)
+	propertyRepo := repository.NewPropertyRepository(db)
 
 	userRepo := repository.NewUserRepository(db)
 	authService := service.NewAuthService(userRepo)
@@ -43,7 +45,7 @@ func main() {
 	customerService := service.NewCustomerService(customerRepo)
 	customerHandler := handler.NewCustomerHandler(customerService)
 	loanAppRepo := repository.NewLoanApplicationRepository(db)
-	loanAppService := service.NewLoanApplicationService(loanAppRepo)
+	loanAppService := service.NewLoanApplicationService(loanAppRepo, customerRepo, employmentRepo, propertyRepo)
 	loanAppHandler := handler.NewLoanApplicationHandler(loanAppService)
 
 	r := gin.Default()
