@@ -6,6 +6,7 @@ import (
 	"github.com/dentamuhajir/go-backend-app/internal/request"
 	"github.com/dentamuhajir/go-backend-app/internal/service"
 	"github.com/gin-gonic/gin"
+	"github.com/go-playground/validator/v10"
 )
 
 type LoanApplicationHandler struct {
@@ -27,6 +28,13 @@ func (h *LoanApplicationHandler) LoanApplication(ctx *gin.Context) {
 	userId := ctx.GetUint("user_id")
 
 	if err := ctx.ShouldBindJSON(&req); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	validate := validator.New()
+
+	if err := validate.Struct(req); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
