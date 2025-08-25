@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"net/http"
 
 	"github.com/dentamuhajir/go-backend-app/internal/config"
 	"github.com/dentamuhajir/go-backend-app/internal/handler"
@@ -52,6 +53,11 @@ func main() {
 
 	// Public routes
 	api := r.Group("/api")
+
+	r.GET("drop-tables", func(c *gin.Context) {
+		message := migration.DropTables(db)
+		c.JSON(http.StatusAccepted, message)
+	})
 	// protected routes
 	protected := r.Group("/protected")
 	protected.Use(middleware.JWTAUthMiddleware(authService))
