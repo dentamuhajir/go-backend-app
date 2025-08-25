@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"log/slog"
 	"net/http"
 
 	"github.com/dentamuhajir/go-backend-app/internal/request"
@@ -25,7 +26,16 @@ func (h *LoanApplicationHandler) RegisterRoutes(r *gin.RouterGroup) {
 
 func (h *LoanApplicationHandler) LoanApplication(ctx *gin.Context) {
 	var req request.LoanApplicationRequest
-	userId := ctx.GetUint("user_id")
+
+	userId, exists := ctx.Get("user_id")
+	if !exists {
+		ctx.JSON(http.StatusForbidden, gin.H{
+			"message": "User is not exists",
+		})
+	}
+
+	slog.Info("User ID", "Data", userId)
+	// userId := ctx.GetUint("user_id")
 
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

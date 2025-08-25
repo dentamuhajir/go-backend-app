@@ -1,6 +1,8 @@
 package service
 
 import (
+	"log/slog"
+
 	"github.com/dentamuhajir/go-backend-app/internal/model"
 	"github.com/dentamuhajir/go-backend-app/internal/model/user"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
@@ -29,13 +31,15 @@ func NewLoanApplicationService(
 	}
 }
 
-func (s *LoanApplicationService) CreateLoanApplication(userId uint, req request.LoanApplicationRequest) error {
-	//slog.Info("Loan application request received in service", "request_data", req)
+func (s *LoanApplicationService) CreateLoanApplication(userId any, req request.LoanApplicationRequest) error {
+	slog.Info("User ID from JWT auth", "request_data", userId)
+	slog.Info("Loan application request received in service", "request_data", req)
+	userID, _ := convertAnyToUint(userId)
 	// if in same package function can use in other package if create redeclare make an error
 	//userId, err := convertAnyToUint(userId)
 	return s.LoanAppRepo.DB.Transaction(func(tx *gorm.DB) error {
 		customer := user.Customer{
-			UserId:        userId,
+			UserId:        userID,
 			FullName:      req.Customer.FullName,
 			NIK:           req.Customer.NIK,
 			BirthDate:     req.Customer.BirthDate,
