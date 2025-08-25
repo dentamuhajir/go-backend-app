@@ -21,3 +21,18 @@ func Migrate(db *gorm.DB) string {
 
 	return "Migrations successfully"
 }
+
+func DropTables(db *gorm.DB) string {
+	err := db.Migrator().DropTable(
+		&model.LoanApplication{},
+		&modelUser.Customer{},
+		&model.Employement{},
+		&model.Property{},
+	)
+
+	if err != nil {
+		return err.Error()
+	}
+
+	return "Successfully drop table"
+}
