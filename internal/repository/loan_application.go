@@ -1,6 +1,8 @@
 package repository
 
 import (
+	"log/slog"
+
 	"github.com/dentamuhajir/go-backend-app/internal/model"
 	"gorm.io/gorm"
 )
@@ -19,4 +21,16 @@ func NewLoanApplicationRepository(db *gorm.DB) *LoanApplicationRepository {
 
 func (r *LoanApplicationRepository) Create(loanApp *model.LoanApplication) error {
 	return r.DB.Create(loanApp).Error
+}
+
+func (r *LoanApplicationRepository) FindAll() ([]model.LoanApplication, error) {
+	var loans []model.LoanApplication
+
+	if err := r.DB.Find(&loans).Error; err != nil {
+		return nil, err
+	}
+
+	slog.Info("loan model", "data", loans)
+
+	return loans, nil
 }

@@ -22,6 +22,7 @@ func NewLoanApplicationHandler(service *service.LoanApplicationService) *LoanApp
 
 func (h *LoanApplicationHandler) RegisterRoutes(r *gin.RouterGroup) {
 	r.POST("/loan-application", h.LoanApplication)
+	r.GET("/loan-application", h.GetLoanApplication)
 }
 
 func (h *LoanApplicationHandler) LoanApplication(ctx *gin.Context) {
@@ -59,5 +60,16 @@ func (h *LoanApplicationHandler) LoanApplication(ctx *gin.Context) {
 	//slog.Info("Loan application request received", "request_data", req)
 
 	ctx.JSON(http.StatusCreated, gin.H{"message": "Loan Application is success stored"})
+
+}
+
+func (h *LoanApplicationHandler) GetLoanApplication(ctx *gin.Context) {
+	loans, err := h.LoanApplicationService.GetLoanApplication()
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusCreated, gin.H{"data": loans})
 
 }

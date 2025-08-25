@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/dentamuhajir/go-backend-app/internal/model"
 	"github.com/dentamuhajir/go-backend-app/internal/model/user"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
 	"github.com/dentamuhajir/go-backend-app/internal/request"
@@ -29,6 +30,10 @@ func NewLoanApplicationService(
 		EmploymentRepo: employmentRepo,
 		PropertyRepo:   propertyRepo,
 	}
+}
+
+func (s *LoanApplicationService) GetLoanApplication() ([]model.LoanApplication, error) {
+	return s.LoanAppRepo.FindAll()
 }
 
 func (s *LoanApplicationService) CreateLoanApplication(userId any, req request.LoanApplicationRequest) error {
