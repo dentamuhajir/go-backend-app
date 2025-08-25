@@ -31,6 +31,10 @@ func NewLoanApplicationService(
 	}
 }
 
+func (s *LoanApplicationService) GetLoanApplication() ([]model.LoanApplication, error) {
+	return s.LoanAppRepo.FindAll()
+}
+
 func (s *LoanApplicationService) CreateLoanApplication(userId any, req request.LoanApplicationRequest) error {
 	//slog.Info("User ID from JWT auth", "request_data", userId)
 	//slog.Info("Loan application request received in service", "request_data", req)
