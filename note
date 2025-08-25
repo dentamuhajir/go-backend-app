@@ -14,8 +14,18 @@
 # Go fmt
 gofmt
 
-# Validation
 
+# Validation
+Tips Validasi
+DTO untuk data mentah, Model untuk data jadi.
+
+Ini adalah ringkasannya:
+
+DTO (Data Transfer Object) adalah wadah untuk data mentah yang masuk dari luar. Data ini bisa berupa string, int, boolean, atau float. Tujuannya hanya untuk memastikan datanya ada dan memiliki format dasar yang sesuai (misalnya, tanggal_lahir adalah string, tidak kosong).
+
+Model Entity (atau model bisnis) adalah wadah untuk data jadi yang sudah bersih dan siap digunakan. Di sinilah Anda melakukan validasi logika bisnis yang lebih dalam (misalnya, mengurai string tanggal menjadi time.Time dan memeriksa apakah usia sudah mencukupi).
+
+Jadi, validasi di DTO hanya memeriksa "apakah datanya ada?" dan "apakah formatnya masuk akal?". Sementara validasi di model Anda memeriksa "apakah data ini boleh digunakan di aplikasi saya?".
 # Go Structure Folder
 my-rest-api/
 ├── cmd/

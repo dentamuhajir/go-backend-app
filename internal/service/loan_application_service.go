@@ -1,13 +1,13 @@
 package service
 
 import (
+	"fmt"
 	"log/slog"
+	"time"
 
-	"github.com/dentamuhajir/go-backend-app/internal/model"
 	"github.com/dentamuhajir/go-backend-app/internal/model/user"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
 	"github.com/dentamuhajir/go-backend-app/internal/request"
-	"gorm.io/gorm"
 )
 
 type LoanApplicationService struct {
@@ -32,65 +32,85 @@ func NewLoanApplicationService(
 }
 
 func (s *LoanApplicationService) CreateLoanApplication(userId any, req request.LoanApplicationRequest) error {
-	slog.Info("User ID from JWT auth", "request_data", userId)
-	slog.Info("Loan application request received in service", "request_data", req)
+	//slog.Info("User ID from JWT auth", "request_data", userId)
+	//slog.Info("Loan application request received in service", "request_data", req)
 	userID, _ := convertAnyToUint(userId)
 	// if in same package function can use in other package if create redeclare make an error
 	//userId, err := convertAnyToUint(userId)
-	return s.LoanAppRepo.DB.Transaction(func(tx *gorm.DB) error {
-		customer := user.Customer{
-			UserId:        userID,
-			FullName:      req.Customer.FullName,
-			NIK:           req.Customer.NIK,
-			BirthDate:     req.Customer.BirthDate,
-			MartialStatus: req.Customer.MartialStatus,
-			Address:       req.Customer.Address,
-			NPWP:          req.Customer.NPWP,
-		}
 
-		if err := s.CustomerRepo.WithTx(tx).Create(&customer); err != nil {
-			return err
-		}
+	birthDate, err := time.Parse("2006-01-02", req.Customer.BirthDate)
+	if err != nil {
+		fmt.Println("Error:", err)
+		return err
+	}
 
-		employment := model.Employement{
-			CustomerId:    customer.ID, // before insert we can't got ID customer
-			Occupation:    req.Employement.Occupation,
-			CompanyName:   req.Employement.CompanyName,
-			Position:      req.Employement.Position,
-			MonthlyIncome: req.Employement.MonthlyIncome,
-		}
+	customer := user.Customer{
+		UserId:        userID,
+		FullName:      req.Customer.FullName,
+		NIK:           req.Customer.NIK,
+		BirthDate:     birthDate,
+		MaritalStatus: req.Customer.MartialStatus,
+		Address:       req.Customer.Address,
+		NPWP:          req.Customer.NPWP,
+	}
+	s.CustomerRepo.Create(&customer)
+	slog.Info("Customer ", "data", customer)
 
-		if err := s.EmploymentRepo.WithTx(tx).Create(&employment); err != nil {
-			return err
-		}
+	return nil
+	// return s.LoanAppRepo.DB.Transaction(func(tx *gorm.DB) error {
+	// 	customer := user.Customer{
+	// 		UserId:        userID,
+	// 		FullName:      req.Customer.FullName,
+	// 		NIK:           req.Customer.NIK,
+	// 		BirthDate:     req.Customer.BirthDate,
+	// 		MartialStatus: req.Customer.MartialStatus,
+	// 		Address:       req.Customer.Address,
+	// 		NPWP:          req.Customer.NPWP,
+	// 	}
 
-		property := model.Property{
-			Developer: req.Property.Developer,
-			Address:   req.Property.Address,
-			Price:     req.Property.Price,
-			HouseType: req.Property.HouseType,
-		}
+	// 	if err := s.CustomerRepo.WithTx(tx).Create(&customer); err != nil {
+	// 		return err
+	// 	}
 
-		if err := s.PropertyRepo.WithTx(tx).Create(&property); err != nil {
-			return err
-		}
+	// 	employment := model.Employement{
+	// 		CustomerId:    customer.ID, // before insert we can't got ID customer
+	// 		Occupation:    req.Employement.Occupation,
+	// 		CompanyName:   req.Employement.CompanyName,
+	// 		Position:      req.Employement.Position,
+	// 		MonthlyIncome: req.Employement.MonthlyIncome,
+	// 	}
 
-		loanApplication := model.LoanApplication{
-			CustomerID:    customer.ID,
-			EmployementID: employment.ID,
-			PropertyID:    property.ID,
-			DownPayment:   req.Property.DownPayment,
-			LoanAmount:    req.Property.LoanAmount,
-			TenorYears:    req.Property.TenorYears,
-		}
+	// 	if err := s.EmploymentRepo.WithTx(tx).Create(&employment); err != nil {
+	// 		return err
+	// 	}
 
-		if err := s.LoanAppRepo.WithTx(tx).Create(&loanApplication); err != nil {
-			return err
-		}
+	// 	property := model.Property{
+	// 		Developer: req.Property.Developer,
+	// 		Address:   req.Property.Address,
+	// 		Price:     req.Property.Price,
+	// 		HouseType: req.Property.HouseType,
+	// 	}
 
-		return nil
+	// 	if err := s.PropertyRepo.WithTx(tx).Create(&property); err != nil {
+	// 		return err
+	// 	}
 
-	})
+	// 	loanApplication := model.LoanApplication{
+	// 		CustomerID:    customer.ID,
+	// 		EmployementID: employment.ID,
+	// 		PropertyID:    property.ID,
+	// 		DownPayment:   req.Property.DownPayment,
+	// 		LoanAmount:    req.Property.LoanAmount,
+	// 		TenorYears:    req.Property.TenorYears,
+	// 	}
+
+	// 	if err := s.LoanAppRepo.WithTx(tx).Create(&loanApplication); err != nil {
+	// 		return err
+	// 	}
+
+	// 	return nil
+
+	// })
 
 }
 

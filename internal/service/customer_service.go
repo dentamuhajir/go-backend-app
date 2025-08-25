@@ -53,7 +53,7 @@ func (s *CustomerService) UpdateProfile(userId, role any, req request.UpdateProf
 		UserId:        id,
 		FullName:      req.FullName,
 		BirthDate:     req.BirthDate,
-		MartialStatus: req.MartialStatus,
+		MaritalStatus: req.MartialStatus,
 		Address:       req.Address,
 		NPWP:          req.NPWP,
 	}

@@ -1,7 +1,5 @@
 package request
 
-import "time"
-
 type LoanApplicationRequest struct {
 	Customer    Customer
 	Employement Employement
@@ -10,11 +8,11 @@ type LoanApplicationRequest struct {
 
 type Customer struct {
 	FullName      string `json:"full_name" validate:"required"`
-	NIK           string
-	BirthDate     time.Time
-	MartialStatus string
-	Address       string
-	NPWP          string
+	NIK           string `json:"nik" validate:"required"`
+	BirthDate     string `json:"birth_date" validate:"required"`
+	MartialStatus string `json:"marital_status" validate:"required"`
+	Address       string `json:"address" validate:"required"`
+	NPWP          string `json:"npwp" validate:"required"`
 }
 
 type Employement struct {

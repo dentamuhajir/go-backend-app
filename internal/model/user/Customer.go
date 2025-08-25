@@ -10,7 +10,7 @@ type Customer struct {
 	FullName      string `gorm:"not null"`
 	NIK           string `gorm:"unique;not null"`
 	BirthDate     time.Time
-	MartialStatus string
+	MaritalStatus string
 	Address       string
 	NPWP          string
 	// Customer and User in same package so to call just use User do not import
