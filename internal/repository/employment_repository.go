@@ -18,6 +18,6 @@ func NewEmploymentRepository(db *gorm.DB) *EmploymentRepository {
 	return &EmploymentRepository{db}
 }
 
-func (r *EmploymentRepository) Create(employment *model.Employement) error {
+func (r *EmploymentRepository) Create(employment *model.Employment) error {
 	return r.DB.Create(&employment).Error
 }
