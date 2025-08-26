@@ -50,11 +50,17 @@ func (s *LoanApplicationService) GetLoanApplicationNew() ([]response.LoanApplica
 	for _, loan := range loans {
 		// Add per item
 		response := response.LoanApplicationResponse{
-			ID:          loan.ID,
-			Status:      loan.Status,
+			ID: loan.ID,
+			// Status:      loan.Status,
 			LoanAmount:  loan.LoanAmount,
 			TenorYears:  loan.TenorYears,
 			DownPayment: loan.DownPayment,
+		}
+
+		if loan.Status == "pending" {
+			response.Status = "Waiting for approval"
+		} else {
+			response.Status = loan.Status
 		}
 		// append
 		loansAppResp = append(loansAppResp, response)
