@@ -11,7 +11,7 @@ func Migrate(db *gorm.DB) string {
 	err := db.AutoMigrate(
 		&modelUser.User{},
 		&modelUser.Customer{},
-		&model.Employement{},
+		&model.Employment{},
 		&model.Property{},
 		&model.LoanApplication{},
 	)
@@ -26,7 +26,7 @@ func DropTables(db *gorm.DB) string {
 	err := db.Migrator().DropTable(
 		&model.LoanApplication{},
 		&modelUser.Customer{},
-		&model.Employement{},
+		&model.Employment{},
 		&model.Property{},
 	)
 

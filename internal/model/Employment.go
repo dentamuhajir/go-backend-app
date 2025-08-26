@@ -6,7 +6,7 @@ import (
 	"github.com/dentamuhajir/go-backend-app/internal/model/user"
 )
 
-type Employement struct {
+type Employment struct {
 	ID            uint `gorm:"primaryKey"`
 	CustomerId    uint `gorm:"not null"`
 	Occupation    string
