@@ -30,6 +30,8 @@ func (r *LoanApplicationRepository) FindAll() ([]model.LoanApplication, error) {
 		Preload("Customer").
 		Preload("Employment").
 		Preload("Property").
+		Preload("Customer.User").
+		Preload("Employment.Customer.User").
 		Find(&loans).Error; err != nil {
 		return nil, err
 	}
