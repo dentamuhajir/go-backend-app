@@ -62,6 +62,16 @@ func (s *LoanApplicationService) GetLoanApplicationNew() ([]response.LoanApplica
 		} else {
 			response.Status = loan.Status
 		}
+
+		// nested struct 2
+		if loan.Customer.ID != 0 {
+			response.Customer.ID = loan.Customer.ID
+			response.Customer.FullName = loan.Customer.FullName
+
+			if loan.Customer.User.ID != 0 {
+				response.Customer.User.Email = loan.Customer.User.Email
+			}
+		}
 		// append
 		loansAppResp = append(loansAppResp, response)
 	}
