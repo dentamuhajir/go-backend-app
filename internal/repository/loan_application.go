@@ -26,7 +26,11 @@ func (r *LoanApplicationRepository) Create(loanApp *model.LoanApplication) error
 func (r *LoanApplicationRepository) FindAll() ([]model.LoanApplication, error) {
 	var loans []model.LoanApplication
 
-	if err := r.DB.Find(&loans).Error; err != nil {
+	if err := r.DB.
+		Preload("Customer").
+		Preload("Employment").
+		Preload("Property").
+		Find(&loans).Error; err != nil {
 		return nil, err
 	}
 

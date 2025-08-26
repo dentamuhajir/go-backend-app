@@ -14,7 +14,10 @@ type Customer struct {
 	Address       string
 	NPWP          string
 	// Customer and User in same package so to call just use User do not import
-	User      User
+	// This is the key fix. It tells GORM to use UserId as the foreign key.
+	// Or using UserID i think is automatically but i don't know
+	User User `gorm:"foreignKey:UserId"`
+
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }
