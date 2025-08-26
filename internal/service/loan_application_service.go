@@ -5,9 +5,11 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/dentamuhajir/go-backend-app/internal/model"
 	"github.com/dentamuhajir/go-backend-app/internal/model/user"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
 	"github.com/dentamuhajir/go-backend-app/internal/request"
+	"github.com/dentamuhajir/go-backend-app/internal/response"
 	"gorm.io/gorm"
 )
 
@@ -34,6 +36,31 @@ func NewLoanApplicationService(
 
 func (s *LoanApplicationService) GetLoanApplication() ([]model.LoanApplication, error) {
 	return s.LoanAppRepo.FindAll()
+}
+
+func (s *LoanApplicationService) GetLoanApplicationNew() ([]response.LoanApplicationResponse, error) {
+
+	loans, err := s.LoanAppRepo.FindAll()
+
+	if err != nil {
+		return nil, err
+	}
+	// setup array response
+	var loansAppResp []response.LoanApplicationResponse
+	for _, loan := range loans {
+		// Add per item
+		response := response.LoanApplicationResponse{
+			ID:          loan.ID,
+			Status:      loan.Status,
+			LoanAmount:  loan.LoanAmount,
+			TenorYears:  loan.TenorYears,
+			DownPayment: loan.DownPayment,
+		}
+		// append
+		loansAppResp = append(loansAppResp, response)
+	}
+
+	return loansAppResp, nil
 }
 
 func (s *LoanApplicationService) CreateLoanApplication(userId any, req request.LoanApplicationRequest) error {
