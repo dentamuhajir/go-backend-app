@@ -49,6 +49,10 @@ func main() {
 	loanAppService := service.NewLoanApplicationService(loanAppRepo, customerRepo, employmentRepo, propertyRepo)
 	loanAppHandler := handler.NewLoanApplicationHandler(loanAppService)
 
+	articleRepo := repository.NewArticleRepository(db)
+	articleService := service.NewArticleService(articleRepo)
+	articleHandler := handler.NewArticleHandler(articleService)
+
 	r := gin.Default()
 
 	// Public routes
@@ -68,6 +72,7 @@ func main() {
 	// func (group *gin.RouterGroup) Group(relativePath string, handlers ...gin.HandlerFunc) *gin.RouterGroup
 	// You should add param *gin.RouterGroup in RegisterRoutes because the return is *gin.ROuterGroup
 	authHandler.RegisterRoutes(api)
+	articleHandler.RegisterRoutes(api)
 
 	r.Run(":8080")
 
