@@ -8,6 +8,7 @@
     go get github.com/golang-jwt/jwt/v5
     go get golang.org/x/crypto/bcrypt
     go get github.com/go-playground/validator/v10
+    github.com/jaswdr/faker
 
 # Security JWT Auth
     
