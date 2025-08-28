@@ -14,6 +14,7 @@ func Migrate(db *gorm.DB) string {
 		&model.Employment{},
 		&model.Property{},
 		&model.LoanApplication{},
+		&model.Article{},
 	)
 	if err != nil {
 		return err.Error()

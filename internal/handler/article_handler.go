@@ -2,6 +2,7 @@ package handler
 
 import (
 	"net/http"
+	"strconv"
 
 	"github.com/dentamuhajir/go-backend-app/internal/service"
 	"github.com/gin-gonic/gin"
@@ -20,11 +21,18 @@ func (h *ArticleHandler) RegisterRoutes(r *gin.RouterGroup) {
 }
 
 func (h *ArticleHandler) SeedingArticle(ctx *gin.Context) {
-	if err := h.ArticleService.SeedingArticle(); err != nil {
+	total, err := strconv.Atoi(ctx.Query("total"))
+
+	if err != nil {
 		ctx.JSON(http.StatusBadRequest, err)
 		return
 	}
 
-	ctx.JSON(http.StatusAccepted, "Article data is seeding sucessfully")
+	if err := h.ArticleService.SeedingArticle(total); err != nil {
+		ctx.JSON(http.StatusBadRequest, err)
+		return
+	}
+
+	ctx.JSON(http.StatusAccepted, gin.H{"message": "Article data is seeding sucessfully"})
 
 }
