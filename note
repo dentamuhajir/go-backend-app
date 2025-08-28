@@ -68,6 +68,8 @@ my-rest-api/
 
 
 # Gorm
+Reference :
+https://gorm.io/docs/advanced_query.html
 
 Create (Insert New Record)
 

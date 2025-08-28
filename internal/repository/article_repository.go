@@ -20,3 +20,15 @@ func (r *ArticleRepository) Create(article *model.Article) error {
 func (r *ArticleRepository) CreateInBatch(articles []model.Article, batch int) error {
 	return r.DB.CreateInBatches(&articles, batch).Error
 }
+
+func (r *ArticleRepository) GetArticles(limit, offset int) ([]model.Article, error) {
+	var articles []model.Article
+	result := r.DB.Limit(limit).Offset(offset).Find(&articles)
+	return articles, result.Error
+}
+
+func (r *ArticleRepository) CountArticle() (int64, error) {
+	var count int64
+	result := r.DB.Model(&model.Article{}).Count(&count)
+	return count, result.Error
+}
