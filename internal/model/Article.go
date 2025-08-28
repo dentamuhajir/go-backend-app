@@ -3,7 +3,7 @@ package model
 import "time"
 
 type Article struct {
-	ID       uint
+	ID       uint `gorm:"primaryKey"`
 	Title    string
 	Content  string
 	Image    string
