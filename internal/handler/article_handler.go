@@ -18,6 +18,7 @@ func NewArticleHandler(service *service.ArticleService) *ArticleHandler {
 
 func (h *ArticleHandler) RegisterRoutes(r *gin.RouterGroup) {
 	r.GET("/article/seed", h.SeedingArticle)
+	r.GET("/article", h.GetArticles)
 }
 
 func (h *ArticleHandler) SeedingArticle(ctx *gin.Context) {
@@ -34,5 +35,30 @@ func (h *ArticleHandler) SeedingArticle(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusAccepted, gin.H{"message": "Article data is seeding sucessfully"})
+
+}
+
+func (h *ArticleHandler) GetArticles(ctx *gin.Context) {
+
+	page, err := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid page number"})
+		return
+	}
+
+	pageSize, err := strconv.Atoi(ctx.DefaultQuery("page_size", "10"))
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid page size"})
+		return
+	}
+
+	articles, err := h.ArticleService.GetArticles(page, pageSize)
+
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err})
+		return
+	}
+
+	ctx.JSON(http.StatusAccepted, gin.H{"data": articles})
 
 }
