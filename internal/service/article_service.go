@@ -1,13 +1,18 @@
 package service
 
 import (
+	"io"
 	"log/slog"
 	"math/rand"
+	"mime/multipart"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/dentamuhajir/go-backend-app/internal/model"
 	"github.com/dentamuhajir/go-backend-app/internal/repository"
 	"github.com/dentamuhajir/go-backend-app/internal/util"
+	"github.com/google/uuid"
 	"github.com/jaswdr/faker"
 )
 
@@ -74,5 +79,41 @@ func (s *ArticleService) GetArticles(page, pageSize int) ([]model.Article, error
 	}
 
 	return articles, nil
+
+}
+
+func (s *ArticleService) StoreImage(title, content string, file multipart.File, header *multipart.FileHeader) (model.Article, error) {
+	uploadDir := "assets/images/article/"
+
+	// Check if directory exists
+	if _, err := os.Stat(uploadDir); os.IsNotExist(err) {
+		os.MkdirAll(uploadDir, 0755)
+	}
+
+	// Create a filename by using UUID
+	fileName := uuid.New().String() + filepath.Ext(header.Filename)
+
+	filePath := filepath.Join(uploadDir, fileName)
+
+	// 4. Buat file baru di path yang ditentukan
+	dst, err := os.Create(filePath)
+	if err != nil {
+		return model.Article{}, err
+	}
+
+	// 5. Salin data gambar ke file lokal
+	if _, err := io.Copy(dst, file); err != nil {
+		return model.Article{}, err
+	}
+
+	defer dst.Close()
+
+	article := model.Article{
+		Title:   title,
+		Content: content,
+		Image:   fileName,
+	}
+
+	return article, nil
 
 }
