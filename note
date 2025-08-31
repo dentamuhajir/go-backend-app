@@ -8,9 +8,23 @@
     go get github.com/golang-jwt/jwt/v5
     go get golang.org/x/crypto/bcrypt
     go get github.com/go-playground/validator/v10
-    github.com/jaswdr/faker
+    go get github.com/jaswdr/faker
+    go get github.com/redis/go-redis/v9
+
 
 # Security JWT Auth
+
+# Redis
+Using WSL Ubuntu
+
+    sudo service redis-server start
+    sudo service redis-server stop
+    sudo service redis-server status
+
+    Kill
+    ps aux | grep redis
+    kill -9 <PID>
+
     
 # Go fmt
 gofmt
@@ -24,6 +38,7 @@ https://console.cloud.google.com/welcome/new?project=iconic-woods-470404-p3
 # Learn Docker
 # Deploy Go
 # Deploy Next JS
+# Learn Redis
 
 
 
